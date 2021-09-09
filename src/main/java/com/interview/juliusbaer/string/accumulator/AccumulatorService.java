@@ -6,47 +6,45 @@ import java.util.stream.Collectors;
 
 public class AccumulatorService {
 
-    private final static String DEFAULT_DELIMITER = "[,\\n]";
+  private final static String DEFAULT_DELIMITER = "[,\\n]";
 
-    public static int add(String numbers) {
-        String[] parsedResultListStr = getParsedInputElements(numbers);
+  public static int add(String numbers) {
+    String[] parsedResultListStr = getParsedInputElements(numbers);
 
-        List<Integer> parsedResultListInt = Arrays.stream(parsedResultListStr)
-                .filter(AccumulatorService::isNumber)
-                .map(Integer::parseInt).collect(Collectors.toList());
+    List<Integer> parsedResultListInt = Arrays.stream(parsedResultListStr)
+        .filter(AccumulatorService::isNumber)
+        .map(Integer::parseInt).collect(Collectors.toList());
 
-        if (parsedResultListInt.stream().anyMatch(x -> x < 0)) {
-            throw new RuntimeException("negatives not allowed");
-        }
-
-        return parsedResultListInt.stream()
-                .filter(x -> x < 1001).reduce(0, Integer::sum);
+    if (parsedResultListInt.stream().anyMatch(x -> x < 0)) {
+      throw new RuntimeException("negatives not allowed");
     }
 
-    private static String[] getParsedInputElements(String numbers) {
-        String delimiter = DEFAULT_DELIMITER;
+    return parsedResultListInt.stream()
+        .filter(x -> x < 1001).reduce(0, Integer::sum);
+  }
 
-        if (numbers.startsWith("//")) {
-            int firstEnter = numbers.indexOf('\n');
+  private static String[] getParsedInputElements(String numbers) {
+    String delimiter = DEFAULT_DELIMITER;
 
-            delimiter = (numbers.substring(2, firstEnter) + "|\\\\n")
-                    .replaceAll("\\*", "\\\\*");
+    if (numbers.startsWith("//")) {
+      int firstEnter = numbers.indexOf('\n');
 
-            numbers = numbers.substring(firstEnter + 1);
-        }
+      delimiter = (numbers.substring(2, firstEnter) + "|\\\\n")
+          .replaceAll("\\*", "\\\\*");
 
-        return numbers.split(delimiter);
+      numbers = numbers.substring(firstEnter + 1);
+    }
+    return numbers.split(delimiter);
+  }
+
+  private static boolean isNumber(String str) {
+    if (str.charAt(0) == '-') {
+      str = str.substring(1);
     }
 
-    private static boolean isNumber(String str) {
-        if (str.charAt(0) == '-') {
-            str = str.substring(1);
-        }
-
-        if (str.charAt(0) == '0' && str.length() > 1) {
-            return false;
-        }
-
-        return str.chars().allMatch(Character::isDigit);
+    if (str.charAt(0) == '0' && str.length() > 1) {
+      return false;
     }
+    return str.chars().allMatch(Character::isDigit);
+  }
 }
